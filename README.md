@@ -3,10 +3,44 @@
 DLSS-IV adds DLSS, DLAA, FSR and XeSS to Grand Theft Auto IV and Episodes from Liberty City. It reads real motion
 vectors out of the game's engine, and it also adds HDR output and frame generation.
 
+> **This is a fork** of [ChunkLeChuck/DLSSIV](https://github.com/ChunkLeChuck/DLSSIV), the original mod by Chunk. It adds
+> DLSS options to the game's own Graphics menu: see [Options in the Graphics tab](#options-in-the-graphics-tab). It is not
+> the official version, so please don't report problems with it on the original's Nexus page.
+
 This repository is the source code. It has no releases. To play the mod, download it from the Nexus page, which is
 also the place for questions and bug reports:
 
 https://www.nexusmods.com/games/gta4/mods/1430
+
+## Options in the Graphics tab
+
+This fork adds two rows to the game's Graphics tab, under Antialiasing, so you can change them without a restart:
+
+- **DLSS Mode**: DLAA, Quality, Balanced, Performance or Ultra Perf. The new mode starts about a second after you stop
+  choosing. The mod switches the game between windowed and fullscreen and back to do it, so the screen flickers.
+- **DLSS Sharpness**: a bar from 0 to 100, with its value beside it. It applies as you move it.
+
+Both are saved in `DLSS-IV.cfg` (`quality` and `sharpness`). Choosing a mode sets `custom` to 0. The Graphics tab also
+scrolls now, because the extra rows ran into the game's "Resource Usage" line.
+
+To install it:
+
+1. Install FusionFix and the mod from Nexus, and check that the mod works.
+2. Build `DLSS-IV.asi` and copy it over the one in the game folder (both are explained below).
+3. Close the game and add the rows to FusionFix's menu files:
+
+   ```
+   python tools\add-menu-rows.py "C:\path\to\GTAIV"
+   ```
+
+   The script keeps a copy of each file, and `--remove` puts the copies back. Run it again after a FusionFix update,
+   which replaces those files.
+
+It was made and tested with the Complete Edition 1.2.0.59 and FusionFix 5.1.2, in the base game only. The menu files of
+The Lost and Damned and The Ballad of Gay Tony get the same rows, but nobody has tried them in those two yet. If the
+game's code is not what the mod expects, it leaves the menu alone and says so in `DLSS-IV.log`.
+
+The code is in `source/menu_options.h`, with a few lines in `source/DLSS-IV.cpp`.
 
 ## How it is put together
 
@@ -74,7 +108,7 @@ names.
 
 The compiled shader headers next to each `.hlsl` in `source/shaders` are committed. After you change a shader, run
 `.\tools\compile-shaders.ps1` (it uses `fxc` from the Windows SDK). `build.ps1` stops when a shader is newer than its
-header.
+header. That can also happen right after cloning, because git gives every file a new date: run the same script once.
 
 ## Try a build in the game
 

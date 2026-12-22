@@ -71,6 +71,11 @@ static bool IvtXessHandshake(unsigned long long caps);   // XeSS at the handshak
 static void IvtXessFell(unsigned flags);                 // a refused build where automatic fell from XeSS to FSR
 static void IvtBuildRefusedWhy(char* why, size_t cap, unsigned flags);   // the third refused build's stop, in words
 static void NoticeFrame(IDirect3DDevice9* dev);
+// The options in the game's Graphics tab (menu_options.h). Added in the KieranDevvs/DLSSIV fork, 2026-12-22.
+static void MenuOptionsFrame();
+static void MenuOptionsFind();
+static void MenuScrollInstall();
+static int moRunQuality = -1, moRunCustom = 0;      // what the running render size was decided from
 [[maybe_unused]] static bool NoticeDrewThisFrame();   // frame generation's hand-over (notice.h): a notice was drawn into the frame just ended. Unused on the release line.
 static void NoticeWatchSecondCopy();
 static void NoticeTellFirstCopy();
@@ -3496,6 +3501,7 @@ static void RsDecideRenderSize(UINT w, UINT h)
     rsActive = false;
     if (!ivtCfgRead) IvtReadCfg();
     int q = ivtCfg.quality;
+    moRunQuality = ivtCfg.quality; moRunCustom = ivtCfg.custom;   // for menu_options.h
     const int sc = ivtCfg.custom;         // a percent, 34..99, or 0: the quality table decides (clamped in IvtClampCfg)
     if (sc <= 0 && q <= 0) return;
         // IvtClampCfg alone clamps quality to 0..4, and says so in the log.
@@ -6080,7 +6086,7 @@ static HRESULT __stdcall hkEndScene(IDirect3DDevice9* dev)
         shpDone = false;            // and the next frame starts as the chain above left it
         DEVSTAT(if (telemetryOn) { shpBackstops++; })
     }
-    { NoticeFrame(dev); HdrEncode(dev); }   // the notice first (source/notice.h): the encode copies the finished frame out
+    { NoticeFrame(dev); MenuOptionsFrame(); HdrEncode(dev); }   // the notice first (source/notice.h): the encode copies the finished frame out
     FGA(FgHudSdrFrame(dev);)                // the armed product in SDR (fg/fg_hud.h): a HUD-less picture, before the count
     // G10's latch (shpG10, above): for the next frame's sharpen sites and its encode alike. Only where the encode will sharpen:
     // HDR engaged, sharpening on, no debug view (the views draw their own shader), and neither of its encodes refused.
@@ -10266,8 +10272,8 @@ static DWORD WINAPI InitThread(LPVOID)
         // Read again at the game's device when FusionFix had not loaded: it may create its cfg when it loads.
     latLimiterReread = latOn && !GetModuleHandleA("GTAIV.EFLC.FusionFix.asi");
     HdrInstallEngineNameHook();   // before the census: it must precede DXVK's first instance
-    shpBuilt = (ivtCfg.sharpness > 0.0f);   // the hard gate, latched once and never moved
-    shpOn    = shpBuilt;                    // the run gate starts equal to it; only a live edit parts them
+    shpBuilt = true;   // the Graphics tab can raise sharpness from 0 (was: sharpness > 0)
+    shpOn    = ivtCfg.sharpness > 0.0f;     // the run gate: a live edit moves it
         // Start the helper now: its D3D12 and NGX setup (about a second) reads nothing of the mod's, so it need not wait behind the
     // viewport scan. The connect stays per frame in IvtEnsureHost.
     if (ivtCfg.transport) IvtSpawnHost();
@@ -10385,7 +10391,7 @@ static DWORD WINAPI InitThread(LPVOID)
     const int hitsA  = ScanFor(patA,  "xx????xx",   2);
     const int hitsB  = ScanFor(patB,  "xx????xxxx", 2);
     const int hitsCE = ScanFor(patCE, "xxxx????xx????xxxxxx????xxxxxxx????xxxxxxxxx", 20);
-    if (ivtCfg.hdr >= 1) MenuFlagFind();   // its one reader is the HDR encode's UI mask; not gated on hdr_ui, a live key that may be turned on later
+    MenuFlagFind(); MenuOptionsFind(); MenuScrollInstall();   // read by menu_options.h and the HDR encode's UI mask; not gated on hdr_ui, a live key that may be turned on later
 
     LogDetail("");
     LogDetail("scanning .text for grcViewport** (FusionFix's patterns):");
@@ -12487,3 +12493,5 @@ static void IvtWarnHdrCameOn()
 
 // ---- THE ON-SCREEN NOTICE (2026-10-11): everything of it but the names at the top of this file ----
 #include "notice.h"
+#include <string>
+#include "menu_options.h"   // the options in the Graphics tab (added in the KieranDevvs/DLSSIV fork)
