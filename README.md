@@ -3,10 +3,6 @@
 DLSS-IV adds DLSS, DLAA, FSR and XeSS to Grand Theft Auto IV and Episodes from Liberty City. It reads real motion
 vectors out of the game's engine, and it also adds HDR output and frame generation.
 
-> **This is a fork** of [ChunkLeChuck/DLSSIV](https://github.com/ChunkLeChuck/DLSSIV), the original mod by Chunk. It adds
-> DLSS options to the game's own Graphics menu: see [Options in the Graphics tab](#options-in-the-graphics-tab). It is not
-> the official version, so please don't report problems with it on the original's Nexus page.
-
 This repository is the source code. It has no releases. To play the mod, download it from the Nexus page, which is
 also the place for questions and bug reports:
 
